@@ -3,6 +3,7 @@
 namespace Tests\Feature\Catalog;
 
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\SeedsRoles;
@@ -22,6 +23,17 @@ class CategoryTest extends TestCase
 
         $names = collect($response->json('data'))->pluck('name');
         $this->assertSame(['A', 'B'], $names->all());
+    }
+
+    public function test_public_listing_includes_count_of_active_products(): void
+    {
+        $category = Category::factory()->create();
+        Product::factory()->count(2)->create(['category_id' => $category->id, 'is_active' => true]);
+        Product::factory()->create(['category_id' => $category->id, 'is_active' => false]);
+
+        $this->getJson('/api/categories')
+            ->assertOk()
+            ->assertJsonPath('data.0.products_count', 2);
     }
 
     public function test_guest_cannot_access_admin_category_routes(): void

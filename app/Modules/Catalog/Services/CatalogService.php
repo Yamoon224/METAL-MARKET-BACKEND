@@ -18,6 +18,7 @@ class CatalogService
     {
         return Category::query()
             ->where('is_active', true)
+            ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
