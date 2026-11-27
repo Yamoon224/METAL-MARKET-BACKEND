@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([RoleSeeder::class, SiteSettingSeeder::class]);
+        $this->call([RoleSeeder::class, SiteSettingSeeder::class, CatalogSeeder::class]);
 
         $admin = User::factory()->create([
             'name' => 'Administrateur',
