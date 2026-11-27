@@ -3,6 +3,7 @@
 namespace App\Modules\Catalog\Http\Resources;
 
 use App\Models\ProductVariant;
+use App\Modules\Promotions\Services\FlashSaleService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -14,6 +15,14 @@ class ProductVariantResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $effectivePrice = app(FlashSaleService::class)->effectivePrice($this->resource);
+
+        $baseline = $this->compare_at_price && $this->compare_at_price > $this->price
+            ? $this->compare_at_price
+            : $this->price;
+
+        $bestPrice = min($effectivePrice, $this->price);
+
         return [
             'id' => $this->id,
             'label' => $this->label,
@@ -21,8 +30,9 @@ class ProductVariantResource extends JsonResource
             'unit' => $this->unit,
             'price' => $this->price,
             'compare_at_price' => $this->compare_at_price,
-            'discount_percent' => $this->compare_at_price && $this->compare_at_price > $this->price
-                ? (int) round((($this->compare_at_price - $this->price) / $this->compare_at_price) * 100)
+            'effective_price' => $effectivePrice,
+            'discount_percent' => $baseline > $bestPrice
+                ? (int) round((($baseline - $bestPrice) / $baseline) * 100)
                 : null,
             'stock_quantity' => $this->stock_quantity,
             'is_active' => $this->is_active,
