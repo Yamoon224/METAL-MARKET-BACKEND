@@ -1,0 +1,15 @@
+<?php
+
+use App\Modules\Auth\Http\Controllers\AuthController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/up', fn () => response()->json(['status' => 'ok']));
+
+Route::post('/auth/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->prefix('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::put('/password', [AuthController::class, 'changePassword']);
+});
