@@ -144,4 +144,43 @@ class StaffTest extends TestCase
         $this->assertSame(0, $staff->tokens()->count());
         $this->assertFalse($staff->fresh()->is_active);
     }
+
+    public function test_password_reset_revokes_existing_tokens(): void
+    {
+        $this->actingAsAdmin();
+        $staff = User::factory()->create();
+        $staff->assignRole('manager');
+        $staff->createToken('api');
+
+        $this->putJson("/api/admin/staff/{$staff->id}", ['password' => 'new-secret-123'])->assertOk();
+
+        $this->assertSame(0, $staff->tokens()->count());
+    }
+
+    public function test_email_change_and_role_change_revoke_existing_tokens(): void
+    {
+        $this->actingAsAdmin();
+        $staff = User::factory()->create();
+        $staff->assignRole('admin');
+        $staff->createToken('api');
+
+        $this->putJson("/api/admin/staff/{$staff->id}", ['email' => 'nouveau@metalmarket.ci'])->assertOk();
+        $this->assertSame(0, $staff->tokens()->count());
+
+        $staff->createToken('api');
+        $this->putJson("/api/admin/staff/{$staff->id}", ['role' => 'manager'])->assertOk();
+        $this->assertSame(0, $staff->tokens()->count());
+    }
+
+    public function test_harmless_update_keeps_tokens(): void
+    {
+        $this->actingAsAdmin();
+        $staff = User::factory()->create();
+        $staff->assignRole('manager');
+        $staff->createToken('api');
+
+        $this->putJson("/api/admin/staff/{$staff->id}", ['name' => 'Nouveau nom'])->assertOk();
+
+        $this->assertSame(1, $staff->tokens()->count());
+    }
 }

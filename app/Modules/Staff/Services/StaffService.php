@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class StaffService
 {
@@ -51,7 +52,12 @@ class StaffService
             $this->fail('Impossible de modifier le dernier administrateur actif.');
         }
 
-        return DB::transaction(function () use ($user, $data, $deactivating) {
+        $revokeSessions = $deactivating
+            || ! empty($data['password'])
+            || (isset($data['email']) && $data['email'] !== $user->email)
+            || (isset($data['role']) && ! $user->hasRole($data['role']));
+
+        return DB::transaction(function () use ($actor, $user, $data, $revokeSessions) {
             $attributes = collect($data)->only(['name', 'email', 'is_active'])->all();
             if (! empty($data['password'])) {
                 $attributes['password'] = $data['password'];
@@ -62,8 +68,8 @@ class StaffService
                 $user->syncRoles([$data['role']]);
             }
 
-            if ($deactivating) {
-                $user->tokens()->delete();
+            if ($revokeSessions) {
+                $this->revokeTokens($actor, $user);
             }
 
             return $user->load('roles');
@@ -84,6 +90,18 @@ class StaffService
             $user->tokens()->delete();
             $user->delete();
         });
+    }
+
+    private function revokeTokens(User $actor, User $user): void
+    {
+        $currentToken = $actor->is($user) ? $actor->currentAccessToken() : null;
+
+        $user->tokens()
+            ->when(
+                $currentToken instanceof PersonalAccessToken,
+                fn ($query) => $query->where('id', '!=', $currentToken->id),
+            )
+            ->delete();
     }
 
     private function willBeAdmin(string $role): bool
