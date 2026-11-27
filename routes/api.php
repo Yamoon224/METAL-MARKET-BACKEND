@@ -19,3 +19,6 @@ require __DIR__.'/api/promotions.php';
 require __DIR__.'/api/content.php';
 require __DIR__.'/api/quotes.php';
 require __DIR__.'/api/orders.php';
+require __DIR__.'/api/reporting.php';
+require __DIR__.'/api/staff.php';
+require __DIR__.'/api/media.php';
