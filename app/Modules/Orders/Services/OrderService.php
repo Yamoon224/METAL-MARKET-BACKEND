@@ -121,6 +121,26 @@ class OrderService
             ->paginate(20);
     }
 
+    public function findByReferenceAndPhone(string $reference, string $phone): ?Order
+    {
+        $order = Order::query()->with('items')->where('reference', $reference)->first();
+
+        if (! $order || ! $this->phonesMatch($order->customer_phone, $phone)) {
+            return null;
+        }
+
+        return $order;
+    }
+
+    private function phonesMatch(string $first, string $second): bool
+    {
+        $lastDigits = fn (string $phone): string => substr(preg_replace('/\D/', '', $phone), -8);
+
+        $expected = $lastDigits($first);
+
+        return $expected !== '' && hash_equals($expected, $lastDigits($second));
+    }
+
     private function uniqueReference(): string
     {
         do {
