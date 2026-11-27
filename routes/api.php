@@ -13,3 +13,5 @@ Route::middleware('auth:sanctum')->prefix('auth')->group(function () {
     Route::put('/profile', [AuthController::class, 'updateProfile']);
     Route::put('/password', [AuthController::class, 'changePassword']);
 });
+
+require __DIR__.'/api/catalog.php';

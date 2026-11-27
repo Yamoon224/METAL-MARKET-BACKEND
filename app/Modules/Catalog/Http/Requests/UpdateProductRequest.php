@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Modules\Catalog\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateProductRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
+            'name' => ['sometimes', 'string', 'max:255'],
+            'slug' => ['sometimes', 'nullable', 'string', 'max:255', Rule::unique('products', 'slug')->ignore($this->route('product'))],
+            'description' => ['nullable', 'string'],
+            'image_path' => ['nullable', 'string', 'max:2048'],
+            'is_featured' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+            'variants' => ['nullable', 'array'],
+            'variants.*.id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'variants.*.label' => ['required', 'string', 'max:255'],
+            'variants.*.sku' => ['required', 'string', 'max:255', 'distinct'],
+            'variants.*.unit' => ['required', 'string', 'max:50'],
+            'variants.*.price' => ['required', 'integer', 'min:0'],
+            'variants.*.compare_at_price' => ['nullable', 'integer', 'min:0'],
+            'variants.*.stock_quantity' => ['nullable', 'integer', 'min:0'],
+            'variants.*.is_active' => ['nullable', 'boolean'],
+        ];
+    }
+}
