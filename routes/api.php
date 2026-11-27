@@ -16,3 +16,4 @@ Route::middleware('auth:sanctum')->prefix('auth')->group(function () {
 
 require __DIR__.'/api/catalog.php';
 require __DIR__.'/api/promotions.php';
+require __DIR__.'/api/content.php';
