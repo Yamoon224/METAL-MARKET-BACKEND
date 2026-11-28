@@ -19,11 +19,11 @@ class ProductVariantFactory extends Factory
     public function definition(): array
     {
         $label = fake()->randomElement([
-            'Ø8 — barre 12 m',
-            'Ø10 — barre 12 m',
-            'Ø12 — barre 12 m',
-            'Ø14 — barre 12 m',
-            'Ø16 — barre 12 m',
+            'Ø8 - barre 12 m',
+            'Ø10 - barre 12 m',
+            'Ø12 - barre 12 m',
+            'Ø14 - barre 12 m',
+            'Ø16 - barre 12 m',
             'Standard',
         ]);
 

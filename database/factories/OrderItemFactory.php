@@ -23,7 +23,7 @@ class OrderItemFactory extends Factory
             'order_id' => Order::factory(),
             'product_variant_id' => ProductVariant::factory(),
             'product_name_snapshot' => fake()->words(3, true),
-            'variant_label_snapshot' => 'Ø12 — barre 12 m',
+            'variant_label_snapshot' => 'Ø12 - barre 12 m',
             'unit_price' => $unitPrice,
             'quantity' => $quantity,
             'line_total' => $unitPrice * $quantity,

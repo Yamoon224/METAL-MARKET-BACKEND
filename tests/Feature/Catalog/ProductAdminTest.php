@@ -23,8 +23,8 @@ class ProductAdminTest extends TestCase
             'category_id' => $category->id,
             'name' => 'Fer à béton haute adhérence',
             'variants' => [
-                ['label' => 'Ø10 — barre 12 m', 'sku' => 'FER-10', 'unit' => 'barre', 'price' => 5000, 'stock_quantity' => 50],
-                ['label' => 'Ø12 — barre 12 m', 'sku' => 'FER-12', 'unit' => 'barre', 'price' => 7000, 'stock_quantity' => 30],
+                ['label' => 'Ø10 - barre 12 m', 'sku' => 'FER-10', 'unit' => 'barre', 'price' => 5000, 'stock_quantity' => 50],
+                ['label' => 'Ø12 - barre 12 m', 'sku' => 'FER-12', 'unit' => 'barre', 'price' => 7000, 'stock_quantity' => 30],
             ],
         ]);
 

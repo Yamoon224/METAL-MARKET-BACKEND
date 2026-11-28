@@ -14,11 +14,11 @@ class CatalogSeeder extends Seeder
     {
         $categories = [
             'Fer & acier' => ['icon' => '🔩', 'products' => [
-                ['Fer à béton haute adhérence', true, [['Ø8 — barre 12 m', 'barre', 3500, 4000], ['Ø10 — barre 12 m', 'barre', 5200, null], ['Ø12 — barre 12 m', 'barre', 7400, 8200], ['Ø16 — barre 12 m', 'barre', 13000, null]]],
+                ['Fer à béton haute adhérence', true, [['Ø8 - barre 12 m', 'barre', 3500, 4000], ['Ø10 - barre 12 m', 'barre', 5200, null], ['Ø12 - barre 12 m', 'barre', 7400, 8200], ['Ø16 - barre 12 m', 'barre', 13000, null]]],
                 ['Fil de fer recuit', false, [['Rouleau 25 kg', 'rouleau', 28000, null]]],
             ]],
             'Tôles & couverture' => ['icon' => '🏠', 'products' => [
-                ['Bac acier prélaqué', true, [['0,40 mm — 3 m', 'feuille', 9500, 11000], ['0,40 mm — 4 m', 'feuille', 12500, null]]],
+                ['Bac acier prélaqué', true, [['0,40 mm - 3 m', 'feuille', 9500, 11000], ['0,40 mm - 4 m', 'feuille', 12500, null]]],
                 ['Tôle ondulée galvanisée', false, [['3 m', 'feuille', 6500, null]]],
             ]],
             'Tubes & profilés' => ['icon' => '📏', 'products' => [
