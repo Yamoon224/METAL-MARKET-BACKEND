@@ -99,4 +99,39 @@ class DashboardTest extends TestCase
         $this->assertSame($today->copy()->subDays(6)->toDateString(), $data['sales_by_day'][0]['date']);
         $this->assertSame($today->toDateString(), $data['sales_by_day'][6]['date']);
     }
+
+    public function test_custom_range_is_inclusive_and_only_counts_orders_inside_it(): void
+    {
+        $this->actingAsAdmin();
+        $today = Carbon::today();
+        $from = $today->copy()->subDays(20);
+        $to = $today->copy()->subDays(18);
+
+        Order::factory()->create(['total' => 1000, 'subtotal' => 1000, 'created_at' => $from->copy()->setHour(8)]);
+        Order::factory()->create(['total' => 2000, 'subtotal' => 2000, 'created_at' => $to->copy()->setHour(23)]);
+        Order::factory()->create(['total' => 9999, 'subtotal' => 9999, 'created_at' => $to->copy()->addDay()->setHour(1)]);
+        Order::factory()->create(['total' => 8888, 'subtotal' => 8888, 'created_at' => $from->copy()->subDay()->setHour(23)]);
+
+        $data = $this->getJson('/api/admin/dashboard?from='.$from->toDateString().'&to='.$to->toDateString())
+            ->assertOk()
+            ->json('data');
+
+        $this->assertCount(3, $data['sales_by_day']);
+        $this->assertSame(3, $data['days']);
+        $this->assertSame($from->toDateString(), $data['from']);
+        $this->assertSame($to->toDateString(), $data['to']);
+        $this->assertSame(3000, $data['revenue_total']);
+        $this->assertSame(2, $data['orders_total']);
+    }
+
+    public function test_custom_range_is_validated(): void
+    {
+        $this->actingAsAdmin();
+
+        $this->getJson('/api/admin/dashboard?from=2026-11-01')->assertUnprocessable()->assertJsonValidationErrors('to');
+        $this->getJson('/api/admin/dashboard?from=2026-11-10&to=2026-11-01')->assertUnprocessable()->assertJsonValidationErrors('to');
+        $this->getJson('/api/admin/dashboard?from=nope&to=2026-11-01')->assertUnprocessable()->assertJsonValidationErrors('from');
+        $this->getJson('/api/admin/dashboard?from=2024-01-01&to=2026-01-01')->assertUnprocessable()->assertJsonValidationErrors('to');
+        $this->getJson('/api/admin/dashboard?from=2026-11-01&to=2026-11-01')->assertOk()->assertJsonCount(1, 'data.sales_by_day');
+    }
 }
