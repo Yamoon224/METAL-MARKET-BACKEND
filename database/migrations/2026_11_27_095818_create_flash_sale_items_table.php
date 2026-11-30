@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('flash_sale_items', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('flash_sale_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('product_variant_id')->constrained()->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('flash_sale_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('product_variant_id')->constrained()->cascadeOnDelete();
             $table->unsignedInteger('sale_price');
             $table->timestamps();
 

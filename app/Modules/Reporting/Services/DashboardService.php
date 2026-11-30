@@ -47,7 +47,7 @@ class DashboardService
     }
 
     /**
-     * @return array<int, array{variant_id: int, product_name: string, variant_label: string, stock_quantity: int}>
+     * @return array<int, array{variant_id: string, product_name: string, variant_label: string, stock_quantity: int}>
      */
     public function lowStock(): array
     {

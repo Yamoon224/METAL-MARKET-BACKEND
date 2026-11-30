@@ -130,7 +130,7 @@ class ProductManagementService
             ->each(fn (ProductVariant $variant) => $variant->delete());
     }
 
-    private function uniqueSlug(string $source, ?int $ignoreId = null): string
+    private function uniqueSlug(string $source, ?string $ignoreId = null): string
     {
         $base = Str::slug($source);
         $slug = $base;

@@ -22,7 +22,7 @@ $op = fn (string $tag, string $summary, array $extra = []) => array_merge([
     'responses' => $ok,
 ], $extra);
 
-$id = fn (string $name) => ['name' => $name, 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer']];
+$id = fn (string $name) => ['name' => $name, 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string', 'format' => 'uuid']];
 
 /** CRUD admin standard : liste, création, modification, suppression. */
 $crud = function (string $path, string $label, string $param) use ($op, $admin, $id, $created) {
@@ -79,7 +79,7 @@ return [
                     'commune' => $str,
                     'notes' => $str,
                     'items' => ['type' => 'array', 'items' => ['type' => 'object', 'required' => ['product_variant_id', 'quantity'], 'properties' => [
-                        'product_variant_id' => ['type' => 'integer'],
+                        'product_variant_id' => ['type' => 'string', 'format' => 'uuid'],
                         'quantity' => ['type' => 'integer', 'minimum' => 1],
                     ]]],
                 ], ['customer_name', 'customer_phone', 'delivery_address', 'items']),
