@@ -8,14 +8,22 @@ use App\Modules\Catalog\Http\Requests\StoreProductRequest;
 use App\Modules\Catalog\Http\Requests\UpdateProductRequest;
 use App\Modules\Catalog\Http\Resources\ProductResource;
 use App\Modules\Catalog\Services\ProductManagementService;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
     public function __construct(private readonly ProductManagementService $productManagementService) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        return ProductResource::collection($this->productManagementService->paginate());
+        $request->validate([
+            'per_page' => ['nullable', 'integer', Rule::in(ProductManagementService::PER_PAGE_OPTIONS)],
+        ]);
+
+        $perPage = $request->integer('per_page', ProductManagementService::DEFAULT_PER_PAGE);
+
+        return ProductResource::collection($this->productManagementService->paginate($perPage));
     }
 
     public function store(StoreProductRequest $request)

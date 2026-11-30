@@ -22,6 +22,7 @@ class ProductResource extends JsonResource
             'slug' => $this->slug,
             'description' => $this->description,
             'image_path' => $this->image_path,
+            'images' => $this->images ?? ($this->image_path ? [$this->image_path] : []),
             'is_featured' => $this->is_featured,
             'is_active' => $this->is_active,
             'category' => new CategoryResource($this->whenLoaded('category')),

@@ -23,6 +23,9 @@ class UpdateProductRequest extends FormRequest
             'slug' => ['sometimes', 'nullable', 'string', 'max:255', Rule::unique('products', 'slug')->ignore($this->route('product'))],
             'description' => ['nullable', 'string'],
             'image_path' => ['nullable', 'string', 'max:2048'],
+            // Ordered gallery; the first image becomes the cover (`image_path`).
+            'images' => ['nullable', 'array', 'max:10'],
+            'images.*' => ['required', 'string', 'max:2048'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'variants' => ['nullable', 'array'],
