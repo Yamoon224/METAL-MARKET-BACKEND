@@ -22,7 +22,7 @@ class StoreFlashSaleRequest extends FormRequest
             'ends_at' => ['required', 'date', 'after:starts_at'],
             'is_active' => ['nullable', 'boolean'],
             'items' => ['nullable', 'array'],
-            'items.*.product_variant_id' => ['required', 'integer', 'exists:product_variants,id'],
+            'items.*.product_variant_id' => ['required', 'uuid', 'exists:product_variants,id'],
             'items.*.sale_price' => ['required', 'integer', 'min:0'],
         ];
     }

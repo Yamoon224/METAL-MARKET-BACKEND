@@ -18,7 +18,7 @@ class UpdateProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
+            'category_id' => ['sometimes', 'uuid', 'exists:categories,id'],
             'name' => ['sometimes', 'string', 'max:255'],
             'slug' => ['sometimes', 'nullable', 'string', 'max:255', Rule::unique('products', 'slug')->ignore($this->route('product'))],
             'description' => ['nullable', 'string'],
@@ -29,7 +29,7 @@ class UpdateProductRequest extends FormRequest
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'variants' => ['nullable', 'array'],
-            'variants.*.id' => ['nullable', 'integer', 'exists:product_variants,id'],
+            'variants.*.id' => ['nullable', 'uuid', 'exists:product_variants,id'],
             'variants.*.label' => ['required', 'string', 'max:255'],
             'variants.*.sku' => ['required', 'string', 'max:255', 'distinct'],
             'variants.*.unit' => ['required', 'string', 'max:50'],

@@ -21,7 +21,7 @@ class OrderService
 
     /**
      * @param  array<string, mixed>  $customerData
-     * @param  array<int, array{product_variant_id: int, quantity: int}>  $cartItems
+     * @param  array<int, array{product_variant_id: string, quantity: int}>  $cartItems
      */
     public function createFromCart(array $customerData, array $cartItems): Order
     {
