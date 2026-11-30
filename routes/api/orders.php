@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Orders\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Modules\Orders\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Modules\Orders\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
@@ -11,4 +12,8 @@ Route::middleware(['auth:sanctum', 'role:admin|manager'])->prefix('admin')->grou
     Route::get('/orders', [AdminOrderController::class, 'index']);
     Route::get('/orders/{order}', [AdminOrderController::class, 'show']);
     Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
+
+    Route::post('/orders/{order}/invoice', [AdminInvoiceController::class, 'store']);
+    Route::get('/invoices', [AdminInvoiceController::class, 'index']);
+    Route::get('/invoices/{invoice}', [AdminInvoiceController::class, 'show']);
 });

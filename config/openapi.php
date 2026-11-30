@@ -127,6 +127,13 @@ return [
                 'parameters' => [$id('order')],
                 'requestBody' => $statusBody(['pending', 'confirmed', 'delivered', 'cancelled']),
             ])],
+            '/admin/orders/{order}/invoice' => ['post' => $op('Administration', 'Générer la facture d’une commande (idempotent : 201 puis 200)', [
+                'security' => $admin,
+                'parameters' => [$id('order')],
+                'responses' => $created,
+            ])],
+            '/admin/invoices' => ['get' => $op('Administration', 'Lister les factures (?per_page=10|20|50)', ['security' => $admin])],
+            '/admin/invoices/{invoice}' => ['get' => $op('Administration', 'Détail d’une facture (lignes de commande et émetteur)', ['security' => $admin, 'parameters' => [$id('invoice')]])],
             '/admin/quote-requests' => ['get' => $op('Administration', 'Lister les demandes de devis', ['security' => $admin])],
             '/admin/quote-requests/{quoteRequest}' => ['get' => $op('Administration', 'Détail d’une demande de devis', ['security' => $admin, 'parameters' => [$id('quoteRequest')]])],
             '/admin/quote-requests/{quoteRequest}/status' => ['patch' => $op('Administration', 'Changer le statut d’un devis', [
