@@ -85,4 +85,81 @@ class ProductAdminTest extends TestCase
             ->putJson("/api/admin/products/{$product->id}", ['name' => 'x'])
             ->assertForbidden();
     }
+
+    public function test_product_gallery_is_stored_in_order_and_the_first_image_is_the_cover(): void
+    {
+        $this->actingAsAdmin();
+        $category = Category::factory()->create();
+
+        $response = $this->postJson('/api/admin/products', [
+            'category_id' => $category->id,
+            'name' => 'Tôle ondulée',
+            'images' => ['http://x/a.png', 'http://x/b.png', 'http://x/a.png', ' '],
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.images', ['http://x/a.png', 'http://x/b.png'])
+            ->assertJsonPath('data.image_path', 'http://x/a.png');
+    }
+
+    public function test_reordering_or_emptying_the_gallery_updates_the_cover(): void
+    {
+        $this->actingAsAdmin();
+        $product = Product::factory()->create(['image_path' => 'http://x/a.png', 'images' => ['http://x/a.png', 'http://x/b.png']]);
+
+        $this->putJson("/api/admin/products/{$product->id}", ['images' => ['http://x/b.png', 'http://x/a.png']])
+            ->assertOk()
+            ->assertJsonPath('data.image_path', 'http://x/b.png');
+
+        $this->putJson("/api/admin/products/{$product->id}", ['images' => []])
+            ->assertOk()
+            ->assertJsonPath('data.images', [])
+            ->assertJsonPath('data.image_path', null);
+    }
+
+    public function test_a_legacy_image_path_only_payload_becomes_a_one_image_gallery(): void
+    {
+        $this->actingAsAdmin();
+        $category = Category::factory()->create();
+
+        $this->postJson('/api/admin/products', ['category_id' => $category->id, 'name' => 'Cornière', 'image_path' => 'http://x/c.png'])
+            ->assertCreated()
+            ->assertJsonPath('data.images', ['http://x/c.png']);
+    }
+
+    public function test_gallery_is_limited_to_ten_images(): void
+    {
+        $this->actingAsAdmin();
+        $category = Category::factory()->create();
+
+        $this->postJson('/api/admin/products', [
+            'category_id' => $category->id,
+            'name' => 'Trop de photos',
+            'images' => array_map(fn ($i) => "http://x/{$i}.png", range(1, 11)),
+        ])->assertUnprocessable()->assertJsonValidationErrors('images');
+    }
+
+    public function test_a_product_with_only_a_cover_image_exposes_it_as_gallery(): void
+    {
+        $this->actingAsAdmin();
+        $product = Product::factory()->create(['image_path' => 'http://x/old.png', 'images' => null]);
+
+        $this->getJson('/api/admin/products')->assertOk()->assertJsonPath('data.0.images', ['http://x/old.png']);
+    }
+
+    public function test_admin_list_honours_per_page_and_rejects_unsupported_sizes(): void
+    {
+        $this->actingAsAdmin();
+        Product::factory()->count(15)->create();
+
+        $this->getJson('/api/admin/products?per_page=12')
+            ->assertOk()
+            ->assertJsonCount(12, 'data')
+            ->assertJsonPath('meta.per_page', 12)
+            ->assertJsonPath('meta.total', 15);
+
+        $this->getJson('/api/admin/products?per_page=12&page=2')->assertOk()->assertJsonCount(3, 'data');
+        $this->getJson('/api/admin/products')->assertOk()->assertJsonCount(15, 'data')->assertJsonPath('meta.per_page', 20);
+        $this->getJson('/api/admin/products?per_page=7')->assertUnprocessable()->assertJsonValidationErrors('per_page');
+    }
 }

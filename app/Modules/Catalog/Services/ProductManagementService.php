@@ -11,12 +11,17 @@ use Illuminate\Validation\ValidationException;
 
 class ProductManagementService
 {
-    public function paginate(): LengthAwarePaginator
+    public const DEFAULT_PER_PAGE = 20;
+
+    /** Page sizes the admin list may ask for (4 x 3 grid = 12). */
+    public const PER_PAGE_OPTIONS = [12, 20, 24, 48];
+
+    public function paginate(int $perPage = self::DEFAULT_PER_PAGE): LengthAwarePaginator
     {
         return Product::query()
             ->with(['category', 'variants'])
             ->latest()
-            ->paginate(20);
+            ->paginate($perPage);
     }
 
     /**
@@ -29,7 +34,7 @@ class ProductManagementService
 
         $data['slug'] = $this->uniqueSlug($data['slug'] ?? $data['name']);
 
-        return $this->persist(new Product, $data, $variants);
+        return $this->persist(new Product, $this->withGallery($data), $variants);
     }
 
     /**
@@ -44,12 +49,33 @@ class ProductManagementService
             $data['slug'] = $this->uniqueSlug($data['slug'], $product->id);
         }
 
-        return $this->persist($product, $data, $variants);
+        return $this->persist($product, $this->withGallery($data), $variants);
     }
 
     public function delete(Product $product): void
     {
         $product->delete();
+    }
+
+    /**
+     * Keeps `images` (ordered gallery) and `image_path` (cover) consistent: the cover is always the first image.
+     * A client that only sends `image_path` (legacy) gets a one-image gallery.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withGallery(array $data): array
+    {
+        if (array_key_exists('images', $data)) {
+            $images = array_values(array_unique(array_filter(array_map('trim', $data['images'] ?? []), fn ($url) => $url !== '')));
+
+            $data['images'] = $images;
+            $data['image_path'] = $images[0] ?? null;
+        } elseif (array_key_exists('image_path', $data)) {
+            $data['images'] = $data['image_path'] ? [$data['image_path']] : [];
+        }
+
+        return $data;
     }
 
     /**
