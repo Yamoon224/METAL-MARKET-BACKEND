@@ -15,6 +15,9 @@ class DashboardService
 
     public const DEFAULT_DAYS = 30;
 
+    /** Longest custom date range accepted (inclusive of both ends). */
+    public const MAX_RANGE_DAYS = 366;
+
     public const LOW_STOCK_THRESHOLD = 10;
 
     public const LOW_STOCK_LIMIT = 10;
@@ -22,9 +25,11 @@ class DashboardService
     /**
      * @return array<string, mixed>
      */
-    public function summary(int $days = self::DEFAULT_DAYS): array
+    public function summary(int $days = self::DEFAULT_DAYS, ?Carbon $from = null, ?Carbon $to = null): array
     {
-        $sales = $this->salesByDay($days);
+        $sales = $from !== null && $to !== null
+            ? $this->salesBetween($from, $to)
+            : $this->salesByDay($days);
 
         return [
             'pending_orders' => Order::where('status', Order::STATUS_PENDING)->count(),
@@ -35,7 +40,9 @@ class DashboardService
             'sales_by_day' => $sales,
             'revenue_total' => array_sum(array_column($sales, 'revenue')),
             'orders_total' => array_sum(array_column($sales, 'orders')),
-            'days' => $days,
+            'days' => count($sales),
+            'from' => $sales[0]['date'] ?? null,
+            'to' => $sales[count($sales) - 1]['date'] ?? null,
         ];
     }
 
@@ -67,16 +74,27 @@ class DashboardService
      */
     public function salesByDay(int $days): array
     {
-        $start = Carbon::today()->subDays($days - 1);
+        return $this->salesBetween(Carbon::today()->subDays($days - 1), Carbon::today());
+    }
+
+    /**
+     * Daily orders and revenue from `$from` to `$to` (both inclusive), zero-filled, cancelled orders excluded.
+     *
+     * @return array<int, array{date: string, orders: int, revenue: int}>
+     */
+    public function salesBetween(Carbon $from, Carbon $to): array
+    {
+        $start = $from->copy()->startOfDay();
+        $end = $to->copy()->endOfDay();
 
         $buckets = [];
-        for ($i = 0; $i < $days; $i++) {
-            $buckets[$start->copy()->addDays($i)->toDateString()] = ['orders' => 0, 'revenue' => 0];
+        for ($day = $start->copy(); $day->lte($end); $day->addDay()) {
+            $buckets[$day->toDateString()] = ['orders' => 0, 'revenue' => 0];
         }
 
         Order::query()
             ->where('status', '!=', Order::STATUS_CANCELLED)
-            ->where('created_at', '>=', $start)
+            ->whereBetween('created_at', [$start, $end])
             ->get(['created_at', 'total'])
             ->each(function (Order $order) use (&$buckets) {
                 $date = $order->created_at->toDateString();

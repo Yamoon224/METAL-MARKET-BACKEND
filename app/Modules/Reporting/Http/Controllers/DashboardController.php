@@ -5,6 +5,7 @@ namespace App\Modules\Reporting\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Reporting\Http\Requests\DashboardRequest;
 use App\Modules\Reporting\Services\DashboardService;
+use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
@@ -14,6 +15,9 @@ class DashboardController extends Controller
     {
         $days = $request->integer('days', DashboardService::DEFAULT_DAYS);
 
-        return response()->json(['data' => $this->dashboardService->summary($days)]);
+        $from = $request->filled('from') ? Carbon::parse($request->input('from')) : null;
+        $to = $request->filled('to') ? Carbon::parse($request->input('to')) : null;
+
+        return response()->json(['data' => $this->dashboardService->summary($days, $from, $to)]);
     }
 }
