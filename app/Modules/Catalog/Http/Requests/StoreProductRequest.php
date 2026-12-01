@@ -21,6 +21,7 @@ class StoreProductRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:products,slug'],
             'description' => ['nullable', 'string'],
+            'option_name' => ['nullable', 'string', 'max:100'],
             'image_path' => ['nullable', 'string', 'max:2048'],
             // Ordered gallery; the first image becomes the cover (`image_path`).
             'images' => ['nullable', 'array', 'max:10'],

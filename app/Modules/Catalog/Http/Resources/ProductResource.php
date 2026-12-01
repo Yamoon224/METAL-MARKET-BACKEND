@@ -21,6 +21,7 @@ class ProductResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'description' => $this->description,
+            'option_name' => $this->option_name,
             'image_path' => $this->image_path,
             'images' => $this->images ?? ($this->image_path ? [$this->image_path] : []),
             'is_featured' => $this->is_featured,

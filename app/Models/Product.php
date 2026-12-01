@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'slug', 'description', 'image_path', 'images', 'is_featured', 'is_active'])]
+#[Fillable(['category_id', 'name', 'slug', 'description', 'option_name', 'image_path', 'images', 'is_featured', 'is_active'])]
 class Product extends Model
 {
     use HasFactory, HasUuids;
