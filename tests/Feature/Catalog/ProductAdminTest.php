@@ -162,4 +162,24 @@ class ProductAdminTest extends TestCase
         $this->getJson('/api/admin/products')->assertOk()->assertJsonCount(15, 'data')->assertJsonPath('meta.per_page', 20);
         $this->getJson('/api/admin/products?per_page=7')->assertUnprocessable()->assertJsonValidationErrors('per_page');
     }
+
+    public function test_product_option_name_is_stored_and_exposed(): void
+    {
+        $this->actingAsAdmin();
+        $category = Category::factory()->create();
+
+        $this->postJson('/api/admin/products', [
+            'category_id' => $category->id,
+            'name' => 'Paire Nike',
+            'option_name' => 'Pointure',
+            'variants' => [
+                ['label' => '38', 'sku' => 'NK-38', 'unit' => 'paire', 'price' => 45000, 'stock_quantity' => 2],
+                ['label' => '40', 'sku' => 'NK-40', 'unit' => 'paire', 'price' => 45000, 'stock_quantity' => 2],
+            ],
+        ])->assertCreated()->assertJsonPath('data.option_name', 'Pointure');
+
+        $this->getJson('/api/products/paire-nike')->assertOk()
+            ->assertJsonPath('data.option_name', 'Pointure')
+            ->assertJsonCount(2, 'data.variants');
+    }
 }
