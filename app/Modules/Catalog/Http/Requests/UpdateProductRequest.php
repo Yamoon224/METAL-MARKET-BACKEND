@@ -13,6 +13,28 @@ class UpdateProductRequest extends FormRequest
     }
 
     /**
+     * A blank SKU is not an error: the service generates one. Dropping the key keeps `distinct` from flagging several blanks.
+     */
+    protected function prepareForValidation(): void
+    {
+        $variants = $this->input('variants');
+
+        if (! is_array($variants)) {
+            return;
+        }
+
+        $this->merge([
+            'variants' => array_map(function ($variant) {
+                if (is_array($variant) && trim((string) ($variant['sku'] ?? '')) === '') {
+                    unset($variant['sku']);
+                }
+
+                return $variant;
+            }, $variants),
+        ]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -32,7 +54,7 @@ class UpdateProductRequest extends FormRequest
             'variants' => ['nullable', 'array'],
             'variants.*.id' => ['nullable', 'uuid', 'exists:product_variants,id'],
             'variants.*.label' => ['required', 'string', 'max:255'],
-            'variants.*.sku' => ['required', 'string', 'max:255', 'distinct'],
+            'variants.*.sku' => ['nullable', 'string', 'max:255', 'distinct'],
             'variants.*.unit' => ['required', 'string', 'max:50'],
             'variants.*.price' => ['required', 'integer', 'min:1000'],
             'variants.*.compare_at_price' => ['nullable', 'integer', 'min:1000'],

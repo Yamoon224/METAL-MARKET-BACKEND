@@ -86,6 +86,27 @@ class ProductAdminTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_blank_sku_and_slug_are_generated(): void
+    {
+        $this->actingAsAdmin();
+        $category = Category::factory()->create();
+
+        $response = $this->postJson('/api/admin/products', [
+            'category_id' => $category->id,
+            'name' => 'Fer pointu',
+            'slug' => '',
+            'variants' => [
+                ['label' => 'Barre 12 m', 'sku' => '', 'unit' => 'barre', 'price' => 5000],
+                ['label' => 'Barre 6 m', 'unit' => 'barre', 'price' => 3000],
+            ],
+        ]);
+
+        $response->assertCreated()->assertJsonPath('data.slug', 'fer-pointu');
+        $skus = collect($response->json('data.variants'))->pluck('sku');
+        $this->assertCount(2, $skus->unique());
+        $this->assertStringStartsWith('FER-POINTU-BARRE-12-M-', $skus[0]);
+    }
+
     public function test_product_gallery_is_stored_in_order_and_the_first_image_is_the_cover(): void
     {
         $this->actingAsAdmin();

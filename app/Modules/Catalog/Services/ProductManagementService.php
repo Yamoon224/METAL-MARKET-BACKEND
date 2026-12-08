@@ -47,6 +47,8 @@ class ProductManagementService
 
         if (array_key_exists('slug', $data) && $data['slug']) {
             $data['slug'] = $this->uniqueSlug($data['slug'], $product->id);
+        } else {
+            unset($data['slug']);
         }
 
         return $this->persist($product, $this->withGallery($data), $variants);
@@ -114,6 +116,14 @@ class ProductManagementService
             $variantId = $variantData['id'] ?? null;
             unset($variantData['id']);
 
+            if (blank($variantData['sku'] ?? null)) {
+                unset($variantData['sku']);
+
+                if (! $variantId) {
+                    $variantData['sku'] = $this->generateSku($product, $variantData['label'] ?? '');
+                }
+            }
+
             if ($variantId) {
                 $variant = $product->variants()->findOrFail($variantId);
                 $variant->update($variantData);
@@ -128,6 +138,22 @@ class ProductManagementService
             ->whereNotIn('id', $keptIds)
             ->get()
             ->each(fn (ProductVariant $variant) => $variant->delete());
+    }
+
+    /**
+     * Builds a readable, unique SKU such as `FER-A-BETON-BARRE-12-M-4F7K`.
+     */
+    private function generateSku(Product $product, string $label): string
+    {
+        $base = Str::upper(Str::limit(Str::slug($product->name), 20, ''));
+        $labelPart = Str::upper(Str::limit(Str::slug($label), 20, ''));
+        $prefix = trim($base.'-'.$labelPart, '-') ?: 'SKU';
+
+        do {
+            $sku = $prefix.'-'.Str::upper(Str::random(4));
+        } while (ProductVariant::query()->where('sku', $sku)->exists());
+
+        return $sku;
     }
 
     private function uniqueSlug(string $source, ?string $ignoreId = null): string
