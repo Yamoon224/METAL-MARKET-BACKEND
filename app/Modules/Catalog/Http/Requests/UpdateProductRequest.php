@@ -34,8 +34,8 @@ class UpdateProductRequest extends FormRequest
             'variants.*.label' => ['required', 'string', 'max:255'],
             'variants.*.sku' => ['required', 'string', 'max:255', 'distinct'],
             'variants.*.unit' => ['required', 'string', 'max:50'],
-            'variants.*.price' => ['required', 'integer', 'min:0'],
-            'variants.*.compare_at_price' => ['nullable', 'integer', 'min:0'],
+            'variants.*.price' => ['required', 'integer', 'min:1000'],
+            'variants.*.compare_at_price' => ['nullable', 'integer', 'min:1000'],
             'variants.*.stock_quantity' => ['nullable', 'integer', 'min:0'],
             'variants.*.is_active' => ['nullable', 'boolean'],
         ];
