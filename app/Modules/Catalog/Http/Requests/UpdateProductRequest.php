@@ -26,7 +26,7 @@ class UpdateProductRequest extends FormRequest
             'image_path' => ['nullable', 'string', 'max:2048'],
             // Ordered gallery; the first image becomes the cover (`image_path`).
             'images' => ['nullable', 'array', 'max:10'],
-            'images.*' => ['required', 'string', 'max:2048'],
+            'images.*' => ['nullable', 'string', 'max:2048'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'variants' => ['nullable', 'array'],

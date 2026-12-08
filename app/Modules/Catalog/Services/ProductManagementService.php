@@ -67,7 +67,7 @@ class ProductManagementService
     private function withGallery(array $data): array
     {
         if (array_key_exists('images', $data)) {
-            $images = array_values(array_unique(array_filter(array_map('trim', $data['images'] ?? []), fn ($url) => $url !== '')));
+            $images = array_values(array_unique(array_filter(array_map(fn ($url) => trim((string) $url), $data['images'] ?? []), fn ($url) => $url !== '')));
 
             $data['images'] = $images;
             $data['image_path'] = $images[0] ?? null;
